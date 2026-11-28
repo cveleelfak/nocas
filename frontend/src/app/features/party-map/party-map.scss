@@ -197,3 +197,21 @@
     color: var(--accent);
   }
 }
+
+.rating-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.quote {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.no-rating {
+  font-size: 13px;
+  color: var(--text-muted);
+}

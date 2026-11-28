@@ -1,0 +1,26 @@
+@if (interactive) {
+  <div class="stars" role="group" aria-label="Izaberi ocenu">
+    @for (star of stars; track star) {
+      <button
+        type="button"
+        class="star-button"
+        [class.filled]="isFilled(star)"
+        [attr.aria-label]="'Ocena ' + star + ' od 5'"
+        [attr.aria-pressed]="star === value"
+        (click)="pick(star)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+        </svg>
+      </button>
+    }
+  </div>
+} @else {
+  <span class="stars" role="img" [attr.aria-label]="'Ocena ' + value + ' od 5'">
+    @for (star of stars; track star) {
+      <svg class="star" [class.filled]="isFilled(star)" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+      </svg>
+    }
+  </span>
+}

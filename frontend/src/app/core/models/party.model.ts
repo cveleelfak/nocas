@@ -59,3 +59,17 @@ export interface ReviewDecision {
   status: 'APPROVED' | 'REJECTED';
   rejectionReason?: string;
 }
+
+export interface Review {
+  id: number;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  user?: { id: number; name: string };
+  venue?: { id: number; name: string };
+}
+
+export interface ReviewRequest {
+  rating: number;
+  comment: string;
+}

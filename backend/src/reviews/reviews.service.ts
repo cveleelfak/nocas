@@ -23,6 +23,21 @@ export class ReviewsService {
     });
   }
 
+    findByUser(userId: number): Promise<Review[]> {
+    return this.reviewsRepository.find({
+      where: { user: { id: userId } },
+      relations: { venue: true },
+      select: {
+        id: true,
+        rating: true,
+        comment: true,
+        createdAt: true,
+        venue: { id: true, name: true },
+      },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async create(venueId: number, userId: number, dto: CreateReviewDto): Promise<Review> {
     await this.ensureUserAttendedVenue(userId, venueId);
     const existing = await this.reviewsRepository.findOne({

@@ -1,5 +1,6 @@
 @let parties = (visibleParties$ | async) ?? [];
 @let selected = selectedParty$ | async;
+@let rating = ratingSummary$ | async;
 
 <section class="filters">
   <div class="segmented">
@@ -45,6 +46,17 @@
           <span class="price">{{ priceOf(selected) }}</span>
         </div>
         <p>{{ selected.venue.name }}, {{ selected.venue.address }}</p>
+                @if (rating && rating.count > 0) {
+          <div class="rating-line">
+            <app-star-rating [value]="rating.average" />
+            <span>{{ rating.average }} · {{ rating.count }} {{ rating.count === 1 ? 'ocena' : 'ocena' }}</span>
+          </div>
+          @if (rating.latestComment) {
+            <p class="quote">"{{ rating.latestComment }}"</p>
+          }
+        } @else {
+          <span class="no-rating">Lokal jos nema ocena</span>
+        }
         <p>Pocetak u {{ selected.startsAt | date: 'HH:mm' }}</p>
         @if (selected.performers) {
           <p>{{ selected.performers }}</p>

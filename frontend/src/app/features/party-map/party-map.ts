@@ -2,7 +2,7 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as L from 'leaflet';
-import { BehaviorSubject, combineLatest, map, merge, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, merge, of, shareReplay, Subject, switchMap, takeUntil,} from 'rxjs';
 import { Party } from '../../core/models/party.model';
 import { GenreService } from '../../core/services/genre.service';
 import { upcomingNights } from '../../core/utils/nights';
@@ -14,6 +14,9 @@ import { RouterLink } from '@angular/router';
 import { AttendancesActions } from '../../store/attendances/attendances.actions';
 import { attendancesFeature } from '../../store/attendances/attendances.reducer';
 import { authFeature } from '../../store/auth/auth.reducer';
+import { ReviewService } from '../../core/services/review.service';
+import { summarizeReviews } from '../../core/utils/review-format';
+import { StarRating } from '../../shared/components/star-rating/star-rating';
 
 const CITY_CENTER: L.LatLngExpression = [43.3209, 21.8958];
 const TILES_URL = 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png';
@@ -26,7 +29,7 @@ const MARKER_GROWTH = 30;
 
 @Component({
   selector: 'app-party-map',
-  imports: [AsyncPipe, DatePipe, PartyCard, RouterLink],
+  imports: [AsyncPipe, DatePipe, PartyCard, RouterLink, StarRating],
   templateUrl: './party-map.html',
   styleUrl: './party-map.scss',
 })
@@ -49,6 +52,20 @@ export class PartyMap implements AfterViewInit, OnDestroy {
   protected readonly genres$ = inject(GenreService).getAll();
   protected readonly loading$ = this.store.select(partiesFeature.selectLoading);
   protected readonly selectedParty$ = this.store.select(partiesFeature.selectSelectedParty);
+
+  private readonly reviewService = inject(ReviewService);
+
+  protected readonly ratingSummary$ = this.selectedParty$.pipe(
+    map((party) => party?.venue.id ?? null),
+    distinctUntilChanged(),
+    switchMap((venueId) =>
+      venueId === null
+        ? of([])
+        : this.reviewService.getForVenue(venueId).pipe(catchError(() => of([]))),
+    ),
+    map(summarizeReviews),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
 
   protected readonly user = this.store.selectSignal(authFeature.selectUser);
   private readonly attendingPartyIds = this.store.selectSignal(

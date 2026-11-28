@@ -1,0 +1,19 @@
+<form class="review-form" (submit)="$event.preventDefault(); submit()">
+  <div class="head">
+    <strong>{{ venue.name }}</strong>
+    <span>{{ venue.address }}</span>
+  </div>
+
+  <app-star-rating [value]="rating()" [interactive]="true" (changed)="setRating($event)" />
+
+  <label class="visually-hidden" [for]="'comment-' + venue.id">Komentar</label>
+  <textarea
+    [id]="'comment-' + venue.id"
+    [formControl]="comment"
+    placeholder="Kako je bilo? Zvuk, guzva, osoblje... (opciono)"
+  ></textarea>
+
+  <button class="btn-primary" type="submit" [disabled]="rating() === 0 || saving">
+    {{ rating() === 0 ? 'Izaberi broj zvezdica' : 'Posalji ocenu' }}
+  </button>
+</form>

@@ -1,0 +1,42 @@
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star,
+.star-button svg {
+  width: 16px;
+  height: 16px;
+  fill: transparent;
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.star.filled,
+.star-button.filled svg {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.star-button {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  &:hover svg {
+    stroke: var(--accent);
+  }
+}

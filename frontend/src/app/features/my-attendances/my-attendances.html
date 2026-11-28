@@ -1,4 +1,6 @@
 @let stats = stats$ | async;
+@let venuesToReview = (venuesToReview$ | async) ?? [];
+@let reviews = (myReviews$ | async) ?? [];
 
 <section class="stats">
   <div class="stat">
@@ -12,6 +14,10 @@
   <div class="stat">
     <span class="stat-label">Potroseno na ulaz</span>
     <span class="stat-value">{{ stats?.spent ?? 0 }} <small>RSD</small></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Ocenjenih lokala</span>
+    <span class="stat-value">{{ reviews.length }}</span>
   </div>
 </section>
 
@@ -30,6 +36,20 @@
   }
 </section>
 
+@if (venuesToReview.length > 0) {
+  <section class="group">
+    <h2>Oceni lokale u kojima si bio</h2>
+    @if (reviewError()) {
+      <div class="form-error">{{ reviewError() }}</div>
+    }
+    <div class="review-grid">
+      @for (venue of venuesToReview; track venue.id) {
+        <app-review-form [venue]="venue" [saving]="savingReview()" (submitted)="submitReview(venue.id, $event)" />
+      }
+    </div>
+  </section>
+}
+
 <section class="group">
   <h2>Bio si</h2>
   @for (party of past$ | async; track party.id) {
@@ -38,3 +58,20 @@
     <p class="empty">Jos nema zurki iza tebe.</p>
   }
 </section>
+
+@if (reviews.length > 0) {
+  <section class="group">
+    <h2>Tvoje ocene</h2>
+    @for (review of reviews; track review.id) {
+      <article class="my-review">
+        <div class="my-review-head">
+          <strong>{{ review.venue?.name }}</strong>
+          <app-star-rating [value]="review.rating" />
+        </div>
+        @if (review.comment) {
+          <p>{{ review.comment }}</p>
+        }
+      </article>
+    }
+  </section>
+}
